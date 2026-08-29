@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+application.yml.local
+.env
+
+# The frontend half of this project.
+frontend/node_modules/
+frontend/package-lock.json

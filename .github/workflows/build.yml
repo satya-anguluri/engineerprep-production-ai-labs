@@ -1,0 +1,44 @@
+name: build
+
+# Every lab must compile and must FAIL its tests in the documented way. Both halves matter: a lab whose
+# tests started passing has silently stopped being an exercise, and one that stopped compiling is worse.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  partial-side-effects:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+
+      - name: Compile
+        working-directory: labs/partial-side-effects
+        run: ./mvnw -q -B clean test-compile
+
+      # The assertion is inverted on purpose. These tests are SUPPOSED to fail on a fresh clone — that is
+      # the exercise — so a green test run means the lab has stopped teaching anything and this build should
+      # go red to say so.
+      - name: The lab must still fail on purpose
+        working-directory: labs/partial-side-effects
+        run: |
+          if ./mvnw -q -B test > out.txt 2>&1; then
+            echo "::error::Tests PASSED. This lab is supposed to fail on a fresh clone."
+            cat out.txt
+            exit 1
+          fi
+          echo "Tests failed, as documented."
+          grep -E "Expected size: 1 but was: 3" out.txt \
+            || { echo "::error::Failed for the wrong reason — expected the 3-charge assertion."; cat out.txt; exit 1; }
+
+      - name: It still runs
+        working-directory: labs/partial-side-effects
+        run: ./mvnw -q -B spring-boot:run | tee run.txt && grep -q "charged 3 times" run.txt

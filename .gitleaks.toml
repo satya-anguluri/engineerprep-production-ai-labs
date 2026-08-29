@@ -1,0 +1,18 @@
+# Gitleaks configuration for the labs repository.
+#
+# Starts from the default ruleset rather than replacing it — the defaults already cover AWS keys, GitHub
+# tokens, private keys and the major provider formats, and a hand-written ruleset would be worse on the day
+# it matters.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Teaching placeholders that are meant to look like credentials"
+regexes = [
+  '''sk-your-key-here''',
+  '''YOUR_API_KEY''',
+  '''customer@example\.com''',
+]
+paths = [
+  '''labs/[^/]+/README\.md''',   # READMEs show placeholder values on purpose
+]

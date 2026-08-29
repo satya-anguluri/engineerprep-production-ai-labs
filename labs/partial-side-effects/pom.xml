@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Partial Side Effects — an EngineerPrep production failure lab.
+
+  A three-step task. Step one validates. Step two charges the customer and emails a receipt. Step three
+  schedules a shipment against a flaky API and times out. The runner retries the task, and step two happens
+  a second time: the customer is charged twice and receives two receipts.
+
+  NO MODEL, NO PROVIDER, NO KEY, NO NETWORK. The failure has nothing to do with which model wrote the plan.
+  Any orchestrator that retries a partially-completed task has it — LangChain, Spring AI, a cron job, or
+  fifteen lines of your own. Removing the LLM removes the only nondeterminism, which is what makes the
+  duplicate reproducible on every run rather than most of them.
+
+  H2 IS THE POINT, NOT PLUMBING. "External state was changed" has to be something you can query afterwards,
+  or the lab is a lecture. The payments table is what makes step two irreversible in the way a real charge
+  is: you can read the second row.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.5</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>io.engineerprep</groupId>
+  <artifactId>partial-side-effects</artifactId>
+  <version>1.0.0</version>
+  <name>Partial Side Effects</name>
+  <description>step three fails, the task retries, and step two happens twice</description>
+
+  <properties>
+    <!--
+      17, not 21. Nothing in this lab uses a language feature newer than records, and 17 is what most Java
+      shops are actually on - a lab that will not compile for a reader has taught them nothing. Raise it when
+      the lab needs something raising it buys.
+    -->
+    <java.version>17</java.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
