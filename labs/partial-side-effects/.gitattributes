@@ -1,0 +1,12 @@
+# Line endings are load-bearing here, so they are pinned rather than left to a client setting.
+#
+# With core.autocrlf=true — the Windows default, and set on the machine these were built on — a fresh clone
+# rewrites every text file to CRLF. A CRLF shell script fails on macOS and Linux with "bad interpreter:
+# /bin/sh^M", which names the interpreter and not the real problem, so it is a genuinely confusing hour to
+# lose. mvnw is a shell script too, and it is the very first thing a reader runs.
+#
+# The .cmd files are pinned the other way for the same reason, in the other direction.
+*.sh    text eol=lf
+mvnw    text eol=lf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
